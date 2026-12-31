@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "football-frenzy",
-      "runtimeExecutable": ".venv/bin/python",
-      "runtimeArgs": ["app.py"],
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "app.py"],
       "port": 5001
     }
   ]

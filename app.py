@@ -1,4 +1,4 @@
-"""Football Frenzy: live chat rooms for football leagues. Run with: python app.py"""
+"""Football Frenzy: live chat rooms for football leagues. Run with: uv run app.py"""
 
 import os
 import secrets
@@ -36,6 +36,8 @@ def create_app(config=None):
         DATABASE=os.path.join(app.instance_path, "football_frenzy.db"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        # Set on the public site. Sign-in then works over HTTPS only.
+        SESSION_COOKIE_SECURE=os.environ.get("FOOTBALL_FRENZY_HTTPS") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(days=30),
         MAX_CONTENT_LENGTH=64 * 1024,
         SOCK_SERVER_OPTIONS={
@@ -58,7 +60,10 @@ def create_app(config=None):
     chat.sock.init_app(app)
 
     @app.after_request
-    def no_store(response):
+    def add_headers(response):
+        # Keeps the site out of search results. Don't also block crawlers in
+        # robots.txt: they have to load a page to see this header.
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
         # Stops the back button from showing chats after signing out.
         if request.endpoint != "static":
             response.headers["Cache-Control"] = "no-store"

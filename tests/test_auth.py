@@ -1,6 +1,7 @@
 import pytest
 from conftest import PASSWORD, post
 
+from app import create_app
 from auth import USERNAME_PATTERN
 
 
@@ -83,3 +84,23 @@ def test_random_usernames_are_valid_and_free(app, sign_up, monkeypatch):
     monkeypatch.setattr("auth.secrets.randbelow", lambda _limit: next(rolls))
     sign_up("swiftkeeper10")
     assert client.get("/api/random-username").json["username"] == "SwiftKeeper11"
+
+
+# --- Public site settings ---
+
+
+@pytest.mark.parametrize(("setting", "secure"), [("1", True), (None, False)])
+def test_login_cookie_is_https_only_when_set(tmp_path, monkeypatch, setting, secure):
+    monkeypatch.delenv("FOOTBALL_FRENZY_HTTPS", raising=False)
+    if setting:
+        monkeypatch.setenv("FOOTBALL_FRENZY_HTTPS", setting)
+    app = create_app({"SECRET_KEY": "test", "DATABASE": str(tmp_path / "test.db")})
+    cookie = app.test_client().get("/login").headers["Set-Cookie"]
+    assert ("Secure" in cookie) == secure
+
+
+@pytest.mark.parametrize(
+    "url", ["/", "/login", "/chat/laliga", "/api/random-username", "/static/chat.js", "/missing"]
+)
+def test_search_engines_are_told_not_to_index(app, url):
+    assert app.test_client().get(url).headers["X-Robots-Tag"] == "noindex, nofollow"

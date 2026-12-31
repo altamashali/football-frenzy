@@ -1,0 +1,22 @@
+[project]
+name = "football-frenzy"
+version = "0.1.0"
+description = "Live chat rooms for football leagues, built with Flask and SQLite"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.1,<4",
+    "flask-sock>=1,<2",
+    "gunicorn>=23",
+    "simple-websocket>=1.1,<2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false  # an app to run, not a library to install
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

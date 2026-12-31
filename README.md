@@ -8,18 +8,10 @@ Live chat rooms for football leagues, built with Flask, plain HTML/CSS/JS and SQ
 
 ## Run it
 
-You need Python 3.10 or newer.
+You need [uv](https://docs.astral.sh/uv/), which installs everything else.
 
 ```bash
-python3 -m venv .venv
-```
-
-```bash
-.venv/bin/pip install -r requirements.txt
-```
-
-```bash
-.venv/bin/python app.py
+uv run app.py
 ```
 
 Open <http://127.0.0.1:5001>. The database is created on first start.
@@ -29,7 +21,7 @@ To chat with yourself, open `http://127.0.0.1:5001` in one tab and `http://local
 Run the tests with:
 
 ```bash
-.venv/bin/pytest
+uv run pytest
 ```
 
 ### Settings
@@ -41,6 +33,7 @@ All are optional environment variables.
 | `PORT` | `5001` | Port to run on (macOS uses 5000 for AirPlay) |
 | `SECRET_KEY` | Created in `instance/secret_key` | Signs session cookies |
 | `FLASK_DEBUG` | Off | Set to `1` to reload when code changes |
+| `FOOTBALL_FRENZY_HTTPS` | Off | Set to `1` on the public site, so sign-in cookies only travel over HTTPS |
 
 ## How it works
 
@@ -81,11 +74,10 @@ To add a league, add a line to `ROOMS` in `db.py` and restart.
 | `chat.py` | Chat pages, history and WebSocket events |
 | `hub.py` | Tracks who is connected and delivers live events |
 | `db.py`, `schema.sql` | Database connection, tables and rooms |
+| `deploy` | Server setup: service file, Nginx config and guide |
 
-## Before putting it online
+## Put it online
 
-`python app.py` uses Flask's development server, which is meant for local use. For a public site you would also need:
+`uv run app.py` starts a development server for your computer only. To run the public site at football.altamashali.com, follow [deploy/README.md](deploy/README.md).
 
-- A production server, running as a **single process** with many threads. Connections are tracked in memory, so several processes wouldn't see each other's users.
-- HTTPS, with `SESSION_COOKIE_SECURE` turned on.
-- Rate limiting, moderation and password reset, none of which exist yet.
+There is no password reset, message moderation or message rate limiting yet.

@@ -1,0 +1,26 @@
+# Copy to /etc/systemd/system/footballfrenzy.service
+[Unit]
+Description=Football Frenzy
+After=network.target
+
+[Service]
+User=footballfrenzy
+Group=footballfrenzy
+WorkingDirectory=/opt/football-frenzy
+Environment=FOOTBALL_FRENZY_HTTPS=1
+# Keep this at 1 worker: who is online is tracked in memory, so people on
+# different workers wouldn't see each other's live messages. Every open chat tab
+# holds one thread, so --threads limits how many tabs can be connected at once.
+ExecStart=/opt/football-frenzy/.venv/bin/gunicorn --workers 1 --threads 200 --graceful-timeout 3 --no-control-socket --bind 127.0.0.1:8001 app:create_app()
+Restart=always
+RestartSec=3
+
+# New files, like the database, are readable by this user only.
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
