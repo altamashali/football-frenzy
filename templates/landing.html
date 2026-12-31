@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set signing_up = mode == "signup" %}
+{% block title %}{{ "Create account" if signing_up else "Sign in" }} · Football Frenzy{% endblock %}
+{% block body %}
+<body class="landing">
+  <svg class="pitch-lines" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M40 40H1160V760H40ZM600 40V760M40 200H210V600H40M1160 200H990V600H1160M40 300H100V500H40M1160 300H1100V500H1160M210 330A95 95 0 0 1 210 470M990 330A95 95 0 0 0 990 470"/>
+    <circle cx="600" cy="400" r="110"/>
+  </svg>
+
+  <main class="landing-content">
+    <section class="pitch-side">
+      <h1 class="wordmark">Football Frenzy</h1>
+      <p class="tagline">Live chat for every matchday. Pick a league and talk it through with other fans as it happens.</p>
+      <ul class="league-list" aria-label="Chat rooms">
+        {% for room in rooms %}
+        <li><span class="flag" aria-hidden="true">{{ room.flag }}</span> {{ room.name }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="account-card" aria-label="Your account">
+      <nav class="tabs" aria-label="Account options">
+        <a href="{{ url_for('auth.signup') }}" {% if signing_up %}aria-current="page"{% endif %}>Create account</a>
+        <a href="{{ url_for('auth.login') }}" {% if not signing_up %}aria-current="page"{% endif %}>Sign in</a>
+      </nav>
+
+      <form method="post" action="{{ url_for('auth.signup' if signing_up else 'auth.login') }}">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" value="{{ username }}" required
+                 autocomplete="username" autocapitalize="none" spellcheck="false"
+                 {% if signing_up %}minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"
+                 title="Letters, numbers and underscores only" aria-describedby="username-hint"{% endif %}>
+          {% if signing_up %}
+          <p class="hint" id="username-hint">3 to 20 letters, numbers or underscores. Everyone in chat sees this.</p>
+          <button type="button" class="button-secondary" id="random-username">Generate random username</button>
+          <p class="hint" id="random-status" role="status"></p>
+          {% endif %}
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required
+                 {% if signing_up %}minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="password-hint"
+                 {% else %}autocomplete="current-password"{% endif %}>
+          {% if signing_up %}<p class="hint" id="password-hint">At least 8 characters.</p>{% endif %}
+        </div>
+
+        <button class="button-primary">{{ "Create account" if signing_up else "Sign in" }}</button>
+      </form>
+    </section>
+  </main>
+  {% if signing_up %}<script src="{{ url_for('static', filename='landing.js') }}"></script>{% endif %}
+</body>
+{% endblock %}

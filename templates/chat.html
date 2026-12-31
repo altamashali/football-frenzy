@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ active.name }} · Football Frenzy{% endblock %}
+{% block body %}
+<body class="chat" data-room="{{ active.slug }}" data-username="{{ user.username }}">
+  <aside class="sidebar" id="sidebar">
+    <p class="wordmark">Football Frenzy</p>
+    <nav aria-label="Chat rooms">
+      <ul class="room-list">
+        {% for room in rooms %}
+        <li>
+          <a href="{{ url_for('chat.room', slug=room.slug) }}" data-slug="{{ room.slug }}" data-name="{{ room.name }}" data-flag="{{ room.flag }}"
+             {% if room.slug == active.slug %}aria-current="page"{% endif %}>
+            <span class="flag" aria-hidden="true">{{ room.flag }}</span>
+            <span class="room-text">
+              <span class="room-name">{{ room.name }}</span>
+              <span class="room-online">0 online</span>
+            </span>
+            <span class="badge" {% if not unread[room.slug] %}hidden{% endif %}><span class="badge-count">{{ unread[room.slug] if unread[room.slug] < 100 else "99+" }}</span><span class="visually-hidden"> unread</span></span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <form class="account" method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <span class="account-name">{{ user.username }}</span>
+      <button>Sign out</button>
+    </form>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <main class="room">
+    <header class="room-header">
+      <button type="button" class="menu-button" id="menu-button" aria-controls="sidebar" aria-expanded="false">Rooms</button>
+      <h1><span class="flag" id="room-flag" aria-hidden="true">{{ active.flag }}</span> <span id="room-name">{{ active.name }}</span></h1>
+      <p id="room-online">0 online</p>
+    </header>
+    <p class="notice" id="connection" role="status" hidden></p>
+
+    <div class="scroller" id="scroller" tabindex="0" role="region" aria-label="Messages">
+      <p class="placeholder" id="placeholder">Loading messages…</p>
+      <ol class="messages" id="messages" role="log"></ol>
+    </div>
+
+    <div class="composer-area">
+      <button type="button" class="jump" id="jump" hidden>New messages ↓</button>
+      <p class="typing" id="typing" aria-live="polite"></p>
+      <form class="composer" id="composer">
+        <label class="visually-hidden" for="draft">Message</label>
+        <textarea id="draft" rows="1" maxlength="{{ message_max }}" placeholder="Message {{ active.name }}" enterkeyhint="send"></textarea>
+        <button class="button-primary" id="send" disabled>Send</button>
+      </form>
+      <p class="composer-note" id="note" role="status"></p>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='chat.js') }}"></script>
+</body>
+{% endblock %}
