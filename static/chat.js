@@ -5,7 +5,6 @@ const ME = document.body.dataset.username;
 const TYPING_SEND_EVERY = 2000;
 const TYPING_HIDE_AFTER = 4000;
 const GROUP_WITHIN = 5 * 60 * 1000;
-const CLOSE_SIGNED_OUT = 4401;
 
 const scroller = $("scroller");
 const list = $("messages");
@@ -46,12 +45,8 @@ function connect() {
     const event = JSON.parse(data);
     handlers[event.type]?.(event);
   };
-  current.onclose = ({ code }) => {
+  current.onclose = () => {
     if (socket !== current) return;
-    if (code === CLOSE_SIGNED_OUT) {
-      location.href = "/login";
-      return;
-    }
     view.synced = false;
     showConnection("Connection lost. Reconnecting…");
     updateSendButton();
@@ -73,6 +68,10 @@ window.addEventListener("online", () => {
 });
 
 const handlers = {
+  signed_out() {
+    location.href = "/login";
+  },
+
   welcome({ unread, online }) {
     retryDelay = 1000;
     showConnection("");

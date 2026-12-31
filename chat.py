@@ -24,8 +24,6 @@ sock = Sock()
 
 PAGE_SIZE = 50
 MESSAGE_MAX = 2000
-# Private WebSocket close code that tells the browser to go to the sign in page.
-CLOSE_SIGNED_OUT = 4401
 
 MESSAGE_COLUMNS = """
     SELECT messages.id, rooms.slug AS room, users.username, messages.body, messages.created_at
@@ -194,7 +192,11 @@ HANDLERS = {"join": on_join, "message": on_message, "typing": on_typing, "read":
 def live(ws):
     user = current_user()
     if not user:
-        ws.close(CLOSE_SIGNED_OUT, "Please sign in.")
+        # Tell the browser with an event, then let it hang up. Closing from this
+        # side with a special code doesn't work: Flask's server writes an HTTP
+        # response as we return, and browsers report that as a broken connection.
+        ws.send(json.dumps({"type": "signed_out"}))
+        ws.receive(timeout=10)
         return
 
     connection = Connection(ws, user["id"], user["username"])

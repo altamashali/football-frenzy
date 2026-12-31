@@ -31,13 +31,24 @@
 
         <div class="field">
           <label for="username">Username</label>
-          <input id="username" name="username" value="{{ username }}" required
-                 autocomplete="username" autocapitalize="none" spellcheck="false"
-                 {% if signing_up %}minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"
-                 title="Letters, numbers and underscores only" aria-describedby="username-hint"{% endif %}>
+          <div class="input-with-icon">
+            <input id="username" name="username" value="{{ username }}" required
+                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                   {% if signing_up %}minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+"
+                   title="Letters, numbers and underscores only" aria-describedby="username-hint"{% endif %}>
+            {% if signing_up %}
+            <button type="button" class="icon-button" id="random-username" aria-label="Generate random username">
+              <svg viewBox="0 0 1700 1700" aria-hidden="true">
+                <circle cx="850" cy="848" r="723"/>
+                <path d="M488 775V710A131 131 0 0 1 619 578H1212M1014 414L1212 578L1014 738"/>
+                <path d="M1212 920V979A131 115 0 0 1 1081 1093H488M686 949L488 1093L686 1247"/>
+              </svg>
+              <span class="tooltip" aria-hidden="true">Generate random username</span>
+            </button>
+            {% endif %}
+          </div>
           {% if signing_up %}
           <p class="hint" id="username-hint">3 to 20 letters, numbers or underscores. Everyone in chat sees this.</p>
-          <button type="button" class="button-secondary" id="random-username">Generate random username</button>
           <p class="hint" id="random-status" role="status"></p>
           {% endif %}
         </div>

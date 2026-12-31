@@ -1,7 +1,7 @@
 import pytest
-from simple_websocket import ConnectionClosed, ConnectionError
+from simple_websocket import ConnectionError
 
-from chat import CLOSE_SIGNED_OUT, MESSAGE_MAX
+from chat import MESSAGE_MAX
 from db import ENGLAND_FLAG, init_db
 
 
@@ -171,10 +171,14 @@ def test_bad_messages_are_refused(sign_up, connect_browser):
     assert len(bodies(maria.get("/api/rooms/laliga/messages"))) == 1
 
 
-def test_signed_out_connection_is_closed(connect_browser):
-    with pytest.raises(ConnectionClosed) as closed:
-        connect_browser().next()
-    assert closed.value.reason == CLOSE_SIGNED_OUT
+def test_signed_out_connection_gets_nothing_but_a_notice(sign_up, connect_browser):
+    stranger = connect_browser()
+    assert stranger.next() == {"type": "signed_out"}
+    a = connect_browser(sign_up("maria"))
+    a.join("laliga")
+    a.send("message", room="laliga", body="private")
+    a.wait_for("message")
+    assert stranger.next(timeout=0.3) is None
 
 
 def test_other_websites_cannot_connect(sign_up, connect_browser):

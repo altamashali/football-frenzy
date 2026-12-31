@@ -4,6 +4,11 @@ const username = document.getElementById("username");
 const randomButton = document.getElementById("random-username");
 const randomStatus = document.getElementById("random-status");
 
+// The note is about the generated name, so it goes once the name is edited.
+username.addEventListener("input", () => {
+  randomStatus.textContent = "";
+});
+
 randomButton.addEventListener("click", async () => {
   randomButton.disabled = true;
   randomStatus.textContent = "";

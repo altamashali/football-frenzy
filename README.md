@@ -55,6 +55,7 @@ All are optional environment variables.
 | | `read`: updated unread count for a room |
 | | `presence`: online count per room |
 | | `typing`, `error` |
+| | `signed_out`: the session has ended |
 
 If the connection drops, the browser reconnects, fetches what it missed, and puts any unsent message back in the message box.
 
